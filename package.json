@@ -1,0 +1,33 @@
+{
+  "name": "lalithaa-jewellery",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/standalone.mjs",
+    "preview": "vite preview",
+    "test": "playwright test",
+    "test:unit": "node --test tests/ar.unit.js tests/story.unit.js",
+    "test:scroll": "node scripts/scroll-check.mjs",
+    "test:catalogue": "node scripts/check-ar.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@mediapipe/tasks-vision": "1.5.0",
+    "gsap": "^3.15.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@webxr-input-profiles/assets": "^1.0.20",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.6"
+  }
+}

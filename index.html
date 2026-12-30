@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#082425" />
+    <meta
+      name="description"
+      content="A moment all her own. Explore Lalithaa’s temple necklaces, Polki harams and matching jewellery, then find a showroom near you."
+    />
+    <link rel="icon" href="./lalithaa/logo.svg" />
+    <script>
+      if (location.protocol !== 'file:' && (!location.hash || location.hash === '#/')) {
+        const hero = document.createElement('link')
+        hero.rel = 'preload'
+        hero.as = 'image'
+        hero.fetchPriority = 'high'
+        hero.href = './lalithaa/palace.webp'
+        document.head.append(hero)
+      }
+    </script>
+    <style>html, body { margin: 0 } html:has(#root:empty) { background: #061517 }</style>
+    <title>A moment all her own · Lalithaa Jewellery</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

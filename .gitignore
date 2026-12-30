@@ -1,0 +1,18 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.checks/
+tmp/
+*.zip
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Original photography and superseded previews stay local.
+# Vite serves the optimized assets from static/.
+/public/lalithaa/
+/Lalithaa-Looks.mp4
+/Lalithaa-Story.mp4
