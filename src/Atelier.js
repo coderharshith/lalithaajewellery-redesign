@@ -250,7 +250,7 @@ export async function atelier(canvas, urls) {
       const pitch = lerp(-1.27 + 0.26 * op, -1.48 + pick * 0.52, reach)
       grips[index](pos, pinch, pitch, 0.55 + 0.51 * reach, 0.27 + 0.035 * index)
     }
-    dress(gripsAt[0], gripsAt[1], pick)
+    const medallion = dress(gripsAt[0], gripsAt[1], pick)
     const focus = blend(t, 0.02, 0.67)
     const angle = 0.47 + 0.72 * focus - 0.94 * pick
     const distance = lerp(670, 515, focus) - pick * 67
@@ -261,6 +261,28 @@ export async function atelier(canvas, urls) {
     camera.position.set(Math.sin(yaw) * r, Math.sin(angle) * r, Math.cos(angle) * r)
     camera.position.add(centre)
     camera.lookAt(centre)
+    // Project the real pendant into the same screen space as the worn one.
+    // A lens shift over the last part of the lift leaves the hand rig intact.
+    if (camera.view?.enabled) {
+      camera.zoom = 1
+      camera.clearViewOffset()
+    }
+    const match = blend(t, 0.882, 1)
+    if (match && size.pendant) {
+      camera.updateMatrixWorld()
+      const centre = medallion.getWorldPosition(v(0, 0, 0))
+      const rim = centre
+        .clone()
+        .add(v(32, 0, 0))
+        .project(camera)
+      centre.project(camera)
+      const diameter = (rim.x - centre.x) * width
+      const zoom = T.MathUtils.clamp(size.pendant.width / diameter, 0.75, 1.25)
+      camera.zoom = lerp(1, zoom, match)
+      const dx = ((1 + centre.x * camera.zoom) * width) / 2 - size.pendant.x
+      const dy = ((1 - centre.y * camera.zoom) * height) / 2 - size.pendant.y
+      camera.setViewOffset(width, height, dx * match, dy * match, width, height)
+    }
     shine.position.set(lerp(-210, 210, t), 162 + pick * 168, 171)
     firelight.forEach((lamp, i) => lamp.scale.setScalar(163 + 12 * Math.sin(t * 35 + i * 2)))
     gl.render(scene, camera)

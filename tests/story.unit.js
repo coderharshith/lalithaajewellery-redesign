@@ -8,7 +8,7 @@ import { bufferSize, follow, sceneAt } from '../src/story.js'
 import { localItems, media, products } from '../src/collection.js'
 
 test('each story shot has a preview, compact web variants and a full-size fallback', async () => {
-  const shots = ['palace', 'held', ...looks.map(({ image }) => image.split('.')[0])]
+  const shots = ['palace', 'atelier', ...looks.map(({ image }) => image.split('.')[0])]
   for (const name of [...shots, 'edits', 'tnagar', 'velvetcase-preview', 'look-boxes-preview']) {
     const base = 'static/lalithaa/' + name
     const tiny = await sharp(Buffer.from(previews[name].split(',')[1], 'base64')).metadata()
@@ -17,7 +17,10 @@ test('each story shot has a preview, compact web variants and a full-size fallba
     for (const suffix of shots.includes(name) ? ['', '-mobile'] : ['']) {
       const path = base + suffix + '.avif'
       const { width, height } = await sharp(path).metadata()
-      if (shots.includes(name)) {
+      if (name === 'atelier') {
+        assert.equal(width, suffix ? 792 : 1122)
+        assert.ok(Math.abs(width / height - 0.8) < 0.001)
+      } else if (shots.includes(name)) {
         assert.equal(width, suffix ? 1280 : 1774)
         assert.equal(width, height * 2)
       }
@@ -32,12 +35,13 @@ test('opening, lifting and fastening stay ordered, reversible and fully covered'
   let last = -1
   for (let i = 0; i <= 2000; i++) {
     const shot = sceneAt(i / 2000)
-    const layers = [shot.opening, shot.box, shot.held, shot.portrait]
+    const layers = [shot.opening, shot.box, shot.portrait]
     assert.ok(layers.every((alpha) => alpha >= 0 && alpha <= 1))
     assert.equal(Math.max(...layers), 1, 'A solid layer must cover the background at ' + i)
     assert.ok(shot.time >= last)
     assert.ok(!shot.title || !shot.end)
-    assert.ok(shot.glint <= 0.29)
+    assert.ok(shot.glint >= 0 && shot.glint <= (shot.time < 0.93 ? 0.29 : 0.92))
+    assert.equal(shot.portrait * shot.box, 0, 'The 3D lift and the portrait must never overlap')
     last = shot.time
   }
   assert.equal(sceneAt(0.14).time, 0)
@@ -47,12 +51,30 @@ test('opening, lifting and fastening stay ordered, reversible and fully covered'
   assert.equal(sceneAt(0).title, 1)
   assert.equal(sceneAt(1).end, 1)
 })
+test('the entire pullback uses one opaque portrait and reverses on the same path', () => {
+  const frames = Array.from({ length: 281 }, (_, i) => (720 + i) / 1000)
+  let previous = 0
+  for (const t of frames) {
+    const { portrait, opening, box, finish } = sceneAt(t)
+    assert.deepEqual([portrait, opening, box], [1, 0, 0])
+    assert.ok(finish >= previous && finish - previous < 0.02)
+    previous = finish
+  }
+  assert.equal(previous, 1)
+  for (const t of frames.reverse()) {
+    const { finish } = sceneAt(t)
+    assert.ok(finish <= previous)
+    previous = finish
+  }
+  assert.ok(previous < 0.02)
+})
+
 test('reduced motion uses four still compositions without flashes', () => {
   const shots = Array.from({ length: 101 }, (_, i) => sceneAt(i / 100, true))
   assert.equal(new Set(shots.map((s) => JSON.stringify(s))).size, 4)
   assert.ok(shots.every((s) => s.glint === 0))
   assert.equal(shots[45].box, 1)
-  assert.equal(shots[68].held, 1)
+  assert.equal(shots[68].portrait, 1)
 })
 test('wheel easing converges without overshoot in both directions and stops when idle', () => {
   let progress = 0

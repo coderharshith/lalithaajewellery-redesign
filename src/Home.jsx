@@ -20,7 +20,7 @@ function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, pre
   const opening = el('.opening'),
     film = el('.scene3d'),
     box = el('.case-still'),
-    held = el('.lift-still'),
+    camera = el('.portrait-camera'),
     clasp = el('.clasp'),
     flare = el('.light-leak')
   const title = el('.intro-copy'),
@@ -50,24 +50,26 @@ function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, pre
       prepare(needed)
     }
     const v = sceneAt(p, reduce)
+    flare.classList.toggle('pendant-light', p > 0.5)
     flare.style.opacity = v.glint
     opening.style.opacity = v.opening
     film.style.opacity = render ? v.box : 0
     box.style.opacity = render ? 0 : v.box
-    if (render && v.box > 0) render(v.time)
-    held.style.opacity = v.held
+    // Keep the last lift frame ready even after a jump straight to the portrait.
+    if (render && (v.box > 0 || v.portrait)) render(v.time)
+    // Keep the selected set through the entire reverse shot. Switch back
+    // to the story necklace only once the portrait is completely hidden.
+    if (!v.portrait && Number(clasp.style.opacity)) restoreNagash()
     clasp.style.opacity = v.portrait
+    if (v.portrait) camera.style.setProperty('--near', 1 - v.finish)
     reveal(title, v.title)
     reveal(end, v.end)
     if (!reduce) {
       opening.style.transform = 'scale(' + (1 + v.intro * 0.135) + ')'
-      held.style.transform = 'scale(' + (1 + 0.105 * (1 - v.lift)) + ')'
-      clasp.style.transform = 'scale(' + (1 + 0.19 * (1 - v.finish)) + ')'
       title.style.transform = 'translate3d(0,' + -v.intro * 29 + 'px,0)'
       end.style.transform = 'translate3d(0,' + (1 - v.finish) * 24 + 'px,0)'
     }
     if (stage.dataset.worn !== String(v.worn)) {
-      if (stage.dataset.worn === 'true' && !v.worn) restoreNagash()
       stage.dataset.worn = String(v.worn)
       clasp.inert = !v.worn
     }
@@ -112,7 +114,7 @@ function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, pre
   }
   function startScene() {
     if (reduce || destroy) return
-    destroy = startRenderer(film, (seekFrame) => {
+    destroy = startRenderer(film, camera, (seekFrame) => {
       // A visitor may scroll before WebGL is ready. Blend the model into
       // the fallback at the current position instead of snapping back to zero.
       const arriving = seekFrame && +box.style.opacity > 0
@@ -238,15 +240,6 @@ export function Campaign({ tryOn = false, lookKey }) {
           />
         </div>
         <div className="scene3d" aria-hidden="true" />
-        <div className="film-layer lift-still">
-          <SceneImage
-            name="held"
-            mobile={mobile}
-            enabled={prepared > 0}
-            fetchPriority="low"
-            alt="She lifts the ruby and green drop necklace to her collarbones."
-          />
-        </div>
         <Portrait look={look} prepared={prepared} mobile={mobile} />
         <div className="film-shade" />
         <div className="light-leak" />

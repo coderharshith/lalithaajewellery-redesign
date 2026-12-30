@@ -2,6 +2,22 @@
 
 An independent React redesign for a presentation to Lalithaa Jewellery. The project includes the responsive source, optimized campaign artwork and photography, a deployable build, a standalone HTML preview and browser tests.
 
+## Redesign reel
+
+<a href="https://raw.githubusercontent.com/coderharshith/lalithaajewellery-redesign/main/Lalithaa-Final-Reel.mp4"><img src="previews/43-redesign-reel.jpg" height="370" alt="Play the redesign reel. Two hands lift the Nagash necklace from its velvet case."></a>
+<a href="previews/44-full-portrait.jpg"><img src="previews/44-full-portrait.jpg" height="370" alt="Full-face portrait during the mobile necklace reveal"></a>
+<a href="previews/45-mobile-magnifier.jpg"><img src="previews/45-mobile-magnifier.jpg" height="370" alt="Mobile magnifier showing the pendant"></a>
+
+[Watch the 39-second reel](https://raw.githubusercontent.com/coderharshith/lalithaajewellery-redesign/main/Lalithaa-Final-Reel.mp4) · [MP4 in this repository](Lalithaa-Final-Reel.mp4) · [Open the interactive site](https://lalithaajewellery-redesign.vercel.app/)
+
+The reel compares the original site with the redesign. It includes audio and a simulated camera demonstration. The two phone screenshots above show the updated mobile view. [See the desktop magnifier](previews/46-desktop-magnifier.jpg).
+
+## Inspect a piece
+
+Scroll through the necklace lift. The camera pulls back from the full face and pendant to the four sets. Reverse the scroll to follow the same shot back in. The chosen set stays in place until the case returns.
+
+Select **Magnify jewellery** on the portrait, a product page or its expanded photo. Move the pointer or drag a finger across the jewellery to inspect the detail inside the gold ring. With the button focused, use the arrow keys to move the lens and hold Shift for larger steps. Press Escape or select the icon again to close it.
+
 ## AR try-on
 
 Open the [Gold Stone Bangles](http://127.0.0.1:5173/#/product/595) with the development server running. Choose **Try on in AR** and allow the camera, or choose a local photo. On [the Nagash necklace](http://127.0.0.1:5173/#/product/2003) switch between **Single piece** and **Full set**. The four velvet cases on the campaign portrait also open full sets via the camera button. [AR guide and test results](AR.md) explain compatibility, camera handling and accuracy limits.
@@ -20,7 +36,7 @@ For a self-contained preview, open `dist/Lalithaa.html` in a browser. It embeds 
 
 On desktop, hover or click a metal icon on the right edge of the opening scene to preview products. On a phone, open the top-left menu and tap a plus beside a category. Scroll past the story to browse six arched style portraits, then filter the full gallery by style. Use the main menu for plans, stores, disclosures and sizing guides.
 
-[Watch the updated campaign](Lalithaa-Moment.mp4) or browse the [desktop and mobile screenshots](previews/).
+[Watch the earlier campaign](Lalithaa-Moment.mp4) or browse the [desktop and mobile screenshots](previews/).
 
 ## Run and build
 
@@ -50,6 +66,7 @@ The browser tests launch installed Chrome through Playwright, run a preview serv
 | `src/App.jsx` | Routing, saved designs, state selection and the pricing feed |
 | `src/Home.jsx`, `src/home.css` | GSAP ScrollTrigger, story playback, editorial category arches and product gallery |
 | `src/Lookbook.jsx`, `src/looks.js`, `src/lookbook.css` | Shoppable portraits, jewellery outlines, case selection and product links |
+| `src/Magnifier.jsx`, `src/magnifier.css` | Detail lens for the selected portrait, product angle and expanded image |
 | `src/story.js`, `src/filmRenderer.js`, `src/atelier.worker.js` | Shot timing, scroll easing, rendering worker and compatibility fallback |
 | `src/Atelier.js`, `src/Hands.js`, `src/Goldsmith.js` | Three.js case, hinged lid, precision grip, pendant and light movement |
 | `src/Visit.jsx`, `src/locations.js`, `src/pin-centres.json` | Region browser and local distance search |

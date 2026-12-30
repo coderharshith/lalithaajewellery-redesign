@@ -15,7 +15,7 @@ test('homepage warms the last shot, defers other looks and keeps AR opt-in', asy
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('A moment all her own.')
   await expect(page.locator('.scene3d')).toHaveAttribute('data-mode', 'worker', { timeout: 18000 })
   expect(urls.filter((url) => /\/palace[.-]/.test(url))).toEqual([expect.stringMatching(/\/palace\.avif$/)])
-  await expect(page.locator('.lift-still img')).toHaveAttribute('data-load', 'ready')
+  await expect(page.locator('.portrait-edges img')).toHaveAttribute('data-load', 'ready')
   await expect(page.locator('.look-frame .worn')).toHaveAttribute('data-load', 'ready')
   expect(
     urls.filter((url) => /look-emerald|look-peacock|look-polki|edits\.|\/vision\/|pin-centres/.test(url)),

@@ -1,0 +1,81 @@
+.photo-view {
+  position: relative;
+  overflow: hidden;
+}
+.magnify {
+  position: absolute;
+  bottom: 20px;
+  right: 76px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  pointer-events: auto;
+  border-radius: 50%;
+  color: var(--navy);
+  background: var(--paper);
+  box-shadow: 0 4px 16px #19110016;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.magnify svg.lucide {
+  width: 21px;
+  height: 21px;
+}
+.clasp .magnify {
+  top: calc(var(--head) + 12px);
+  bottom: auto;
+  right: 4.2%;
+  color: var(--brass);
+  background: #042324a8;
+  border: 1px solid #ebce9499;
+}
+.zoom .magnify {
+  right: 16px;
+}
+.magnify:hover,
+.magnify[aria-pressed='true'] {
+  background: #f7dba7;
+  color: #092527;
+}
+.campaign[data-worn='false'] .magnify,
+.clasp:not(:has(.worn[data-load='ready'])) .magnify,
+:is(.photo-view, .zoom):not(:has(.item-photo[data-load='ready'])) .magnify {
+  display: none;
+}
+.lens-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+}
+.detail-lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(clamp(144px, 21vw, 300px), 46svh, 78%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: 1.5px solid #ffe6b2;
+  outline-offset: 1px;
+  pointer-events: none;
+  background: var(--paper) no-repeat;
+  box-shadow:
+    0 0 0 120vmax #06181462,
+    0 8px 38px #24110055,
+    inset 0 0 16px #8d590733;
+}
+.clasp .detail-lens {
+  background-color: #06191a;
+}
+@media (max-width: 740px) {
+  .clasp .magnify {
+    top: calc(var(--head) + 2px);
+  }
+}

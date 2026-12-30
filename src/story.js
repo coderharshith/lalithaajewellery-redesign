@@ -4,33 +4,33 @@ const fade = (p, a, b) => {
   return t * t * (3 - 2 * t)
 }
 
-// Crossfade each new shot over an opaque previous one to avoid a dark seam.
+// The lift ends in one portrait. Only the camera moves while she fastens
+// the clasp, so reversing the scroll cannot bring a second face into view.
 export function sceneAt(progress, reduced = false) {
   const p = reduced ? (progress < 0.22 ? 0 : progress < 0.53 ? 0.45 : progress < 0.76 ? 0.747 : 1) : progress
   const intro = fade(p, 0, 0.175)
-  const lift = fade(p, 0.65, 0.823)
-  const finish = fade(p, 0.79, 0.992)
+  const finish = fade(p, 0.697, 0.985)
   const box = fade(p, 0.072, 0.164)
-  const closeup = fade(p, 0.659, 0.728)
-  const portrait = fade(p, 0.774, 0.848)
+  const portrait = p >= 0.699 ? 1 : 0
   return {
     title: 1 - fade(p, 0.016, 0.103),
     intro,
     opening: box === 1 ? 0 : 1,
-    box: closeup === 1 ? 0 : box,
+    box: portrait === 1 ? 0 : box,
     time: fraction(p, 0.143, 0.699),
-    lift,
-    held: portrait === 1 ? 0 : closeup,
     portrait,
     finish,
-    end: fade(p, 0.84, 0.952),
-    worn: p > 0.84,
+    end: fade(p, 0.862, 0.96),
+    worn: p > 0.905,
     chapter: p < 0.075 ? 0 : p < 0.425 ? 1 : p < 0.78 ? 2 : 3,
     started: p > 0.048,
     finished: p > 0.93,
     glint: reduced
       ? 0
-      : Math.max(...[0.122, 0.692, 0.811].map((t) => 0.29 * (1 - fade(Math.abs(p - t), 0, 0.057)))),
+      : Math.max(
+          0.29 * (1 - fade(Math.abs(p - 0.122), 0, 0.057)),
+          0.92 * (1 - fade(Math.abs(p - 0.699), 0, 0.035)),
+        ),
   }
 }
 

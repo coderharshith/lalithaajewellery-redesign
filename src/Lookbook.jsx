@@ -6,6 +6,7 @@ import previews from './scene-previews.json'
 import { looks } from './looks'
 import { ItemPhoto, Save } from './Shared'
 import { TryOn } from './ar/TryOn'
+import Magnifier from './Magnifier'
 import './lookbook.css'
 
 const designLink = (id) => href('product/' + id)
@@ -28,6 +29,9 @@ function PieceLinks({ look, imageId, show, dismiss, close, active }) {
           </clipPath>
         ))}
       </defs>
+      <g aria-hidden="true" clipPath={'url(#' + prefix + look.pieces[0].id + ')'}>
+        <rect className="clasp-beam" width="1774" height="124" fill={'url(#' + prefix + 'beam)'} />
+      </g>
       {look.pieces.map(({ id, paths }) => {
         const p = byId.get(id)
         return (
@@ -127,43 +131,51 @@ export function Portrait({ look, prepared, mobile }) {
   return (
     <>
       <div className="film-layer clasp">
-        <svg
-          className="look-frame"
-          viewBox="0 0 1774 887"
-          role="group"
-          aria-label={look.name + ' set. Select the necklace, earrings or bangles to view a design.'}
-        >
-          <g className="portrait-preview" aria-hidden="true">
-            <image href={previews[look.image.split('.')[0]]} width="1774" height="887" />
-          </g>
-          {prepared > 0 &&
-            looks
-              .filter(
-                (option) =>
-                  option === first.current || option === look || (prepared === 2 && firstState !== 'pending'),
-              )
-              .map((option) => (
-                <ImageAsset
-                  svg
-                  key={option.key}
-                  id={prefix + option.key}
-                  aria-hidden="true"
-                  sources={sceneSources(option.image.split('.')[0], mobile)}
-                  onSettled={option === first.current ? setFirstState : undefined}
-                  width="1774"
-                  height="887"
-                  className={look === option ? 'worn' : ''}
-                />
-              ))}
-          <PieceLinks
-            look={look}
-            imageId={prefix + look.key}
-            active={piece?.id}
-            show={show}
-            dismiss={dismiss}
-            close={close}
-          />
-        </svg>
+        <div className="portrait-camera">
+          <div className="portrait-edges">
+            <SceneImage name="atelier" mobile={mobile} enabled={prepared > 0} fetchPriority="low" alt="" />
+          </div>
+          <svg
+            className="look-frame"
+            viewBox="0 0 1774 887"
+            role="group"
+            aria-label={look.name + ' set. Select the necklace, earrings or bangles to view a design.'}
+          >
+            <g className="portrait-preview" aria-hidden="true">
+              <image href={previews[look.image.split('.')[0]]} width="1774" height="887" />
+            </g>
+            {prepared > 0 &&
+              looks
+                .filter(
+                  (option) =>
+                    option === first.current ||
+                    option === look ||
+                    (prepared === 2 && firstState !== 'pending'),
+                )
+                .map((option) => (
+                  <ImageAsset
+                    svg
+                    key={option.key}
+                    id={prefix + option.key}
+                    aria-hidden="true"
+                    sources={sceneSources(option.image.split('.')[0], mobile)}
+                    onSettled={option === first.current ? setFirstState : undefined}
+                    width="1774"
+                    height="887"
+                    className={look === option ? 'worn' : ''}
+                  />
+                ))}
+            <PieceLinks
+              look={look}
+              imageId={prefix + look.key}
+              active={piece?.id}
+              show={show}
+              dismiss={dismiss}
+              close={close}
+            />
+          </svg>
+        </div>
+        <Magnifier key={look.key} portrait kind={byId.get(look.pieces[0].id).kind} />
       </div>
       {piece && (
         <a

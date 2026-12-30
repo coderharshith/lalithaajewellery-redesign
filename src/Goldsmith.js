@@ -38,7 +38,7 @@ export function necklace(scene, mesh, gold, texture) {
   const jewel = new T.Group()
   scene.add(jewel)
   sphere(jewel, gold, 0, -21, 0, 26, 23, 4)
-  mesh(jewel, face(23.1, 0.5, 0.62, 0.249, 0.314), relief, 0, -21, 4.1)
+  const medallion = mesh(jewel, face(23.1, 0.5, 0.62, 0.249, 0.314), relief, 0, -21, 4.1)
   mesh(jewel, new T.TorusGeometry(23.5, 1.32, 8, 46), gold, 0, -21, 3)
   const fringe = []
   for (let i = -4; i <= 4; i++) {
@@ -84,7 +84,7 @@ export function necklace(scene, mesh, gold, texture) {
   const vDown = (angle) => new T.Vector3(0, -8 * Math.cos(angle), 8 * Math.sin(angle))
   const unit = new T.Vector3(0, 1, 0)
   return function dress(left, right, raised) {
-    if (height === raised) return
+    if (height === raised) return medallion
     height = raised
     const mid = left.clone().lerp(right, 0.5)
     const span = right.clone().sub(left).multiplyScalar(0.5)
@@ -123,5 +123,6 @@ export function necklace(scene, mesh, gold, texture) {
       list.forEach((piece, i) => batch.setMatrixAt(i, piece.matrixWorld))
       batch.instanceMatrix.needsUpdate = true
     }
+    return medallion
   }
 }

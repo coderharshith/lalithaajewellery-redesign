@@ -23,6 +23,7 @@ import {
   byId,
 } from './collection'
 import { wornWith } from './looks'
+import Magnifier from './Magnifier'
 import { TryOn } from './ar/TryOn'
 import { ProductCard, Heading, Modal, ItemPhoto, Save, useShop } from './Shared'
 
@@ -201,12 +202,15 @@ export function Product({ p }) {
       </div>
       <div className="detail">
         <div>
-          <button className="gallery" onClick={() => set(true)} aria-label="Enlarge product">
-            <ItemPhoto p={p} index={i} fetchPriority="high" />
-            <span className="enlarge">
-              <Expand />
-            </span>
-          </button>
+          <div className="photo-view">
+            <button className="gallery" onClick={() => set(true)} aria-label="Enlarge product">
+              <ItemPhoto p={p} index={i} fetchPriority="high" />
+              <span className="enlarge">
+                <Expand />
+              </span>
+            </button>
+            <Magnifier kind={p.kind} key={p.id + '-' + i} />
+          </div>
           <div className="thumbs">
             {p.media.map((url, index) => (
               <button
@@ -331,6 +335,7 @@ export function Product({ p }) {
       {open && (
         <Modal close={() => set(false)} cls="zoom" title={p.name}>
           <ItemPhoto p={p} index={i} zoom />
+          <Magnifier kind={p.kind} />
         </Modal>
       )}
     </div>

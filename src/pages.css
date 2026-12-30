@@ -159,9 +159,6 @@
   cursor: zoom-in;
   background: var(--ivory);
 }
-.gallery:hover img {
-  transform: scale(1.12);
-}
 .enlarge {
   background: var(--paper);
   padding: 12px;
@@ -266,7 +263,7 @@ small {
   margin-left: auto;
 }
 .modal.zoom {
-  width: min(980px, 95vw);
+  width: min(980px, 95vw, 90dvh);
 }
 .zoom .dialog-content {
   position: relative;

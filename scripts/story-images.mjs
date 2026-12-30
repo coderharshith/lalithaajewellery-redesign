@@ -5,7 +5,7 @@ import { writeFile } from 'node:fs/promises'
 // the standalone file. These tiny previews travel in the first JS bundle.
 const root = 'static/lalithaa/'
 const previews = {}
-const portraits = ['palace', 'held', 'finalpose', 'look-polki', 'look-emerald', 'look-peacock']
+const portraits = ['palace', 'atelier', 'finalpose', 'look-polki', 'look-emerald', 'look-peacock']
 for (const name of [...portraits, 'velvetcase-preview', 'look-boxes-preview', 'edits', 'tnagar']) {
   const image = sharp(root + name + '.webp')
   const tiny = await image
@@ -14,12 +14,18 @@ for (const name of [...portraits, 'velvetcase-preview', 'look-boxes-preview', 'e
     .webp({ quality: 42 })
     .toBuffer()
   previews[name] = 'data:image/webp;base64,' + tiny.toString('base64')
-  const sizes = portraits.includes(name)
-    ? [
-        ['', 1774],
-        ['-mobile', 1280],
-      ]
-    : [['', 1536]]
+  const sizes =
+    name === 'atelier'
+      ? [
+          ['', 1122],
+          ['-mobile', 792],
+        ]
+      : portraits.includes(name)
+        ? [
+            ['', 1774],
+            ['-mobile', 1280],
+          ]
+        : [['', 1536]]
   for (const [suffix, width] of sizes) {
     const { size } = await image
       .clone()

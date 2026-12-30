@@ -2,6 +2,8 @@
 
 Select one of the four velvet cases below the portrait on the last screen of the campaign. Hover over the jewellery or use Tab to bring up a photograph, product name and code. Select the piece or its label to see the catalogue listing. Touch devices also provide direct links under the cases. The heart beside the main button saves the current necklace or haram.
 
+The [mobile](previews/45-mobile-magnifier.jpg) and [desktop](previews/46-desktop-magnifier.jpg) magnifier starts on the pendant. Drag the lens or move the pointer to the jewellery you want to inspect. The zoom button also works with the arrow keys. Press Escape or select the button again to return to shopping. The same control follows the selected angle in each product gallery.
+
 Each product page links to the other two pieces. **See it worn** opens the matching set. **Enquire to buy** opens the jeweller’s listing in a new tab. Choose **Inquiry Now** there to ask about purchasing. Prices and availability come from Lalithaa. No order is created by opening a link.
 
 ## Official product pages

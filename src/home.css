@@ -41,15 +41,8 @@
   object-position: 53% 55%;
   background-position: 53% 55%;
 }
-.case-still,
-.lift-still {
+.case-still {
   background: #061517;
-}
-.lift-still {
-  transform-origin: 50% 28%;
-}
-.clasp {
-  transform-origin: 68% 62%;
 }
 .film-shade {
   pointer-events: none;
@@ -486,19 +479,9 @@
     background-position: 64% center;
     mask-image: linear-gradient(black 74%, transparent 100%);
   }
-  .lift-still :is(img, .scene-preview),
   .case-still :is(img, .scene-preview) {
-    height: 79%;
-    top: 11%;
     object-fit: cover;
     mask-image: linear-gradient(transparent, #000 15% 84%, transparent);
-  }
-  .lift-still :is(img, .scene-preview) {
-    height: min(80vw, 68%);
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  .case-still :is(img, .scene-preview) {
     height: min(90vw, 72%);
     top: 50%;
     transform: translateY(-50%);
@@ -650,6 +633,17 @@
   inset: 0;
   opacity: 0;
   background: radial-gradient(ellipse at 20% 20%, #ffe3a6, #c37924aa 24%, #a9541027 58%, transparent);
+}
+.light-leak.pendant-light {
+  background: radial-gradient(
+    circle at var(--pendant-x, 54%) var(--pendant-y, 65%),
+    #fffbe5,
+    #ffe7a1e0 5%,
+    #ffbb5861 17%,
+    #efad4a12 37%,
+    transparent 58%
+  );
+  mix-blend-mode: screen;
 }
 .scene3d {
   contain: strict;

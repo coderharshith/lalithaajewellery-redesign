@@ -17,19 +17,50 @@
       linear-gradient(0deg, #00151766, transparent 14%);
   }
 }
-.look-frame {
-  --frame: min(116vw, max(100vw, 200svh), 212svh);
+/* One camera moves the artwork and all of its hit areas together. */
+.portrait-camera {
+  --near: 0;
+  --frame: min(116vw, 164svh);
   position: absolute;
   width: var(--frame);
-  right: calc((100% - var(--frame)) * 0.56);
-  top: 50%;
+  right: calc((100% - var(--frame)) * 0.42);
+  top: 56%;
   translate: 0 -50%;
-  overflow: visible;
+  transform-origin: 65% 50%;
+  transform: translate3d(calc(var(--near) * -3.4vw), calc(var(--near) * 1.6svh), 0)
+    scale(calc(1 + var(--near) * 0.16));
+}
+/* Align the vertical extension with the 1774 × 887 jewellery artwork.
+   Only the crown and the sari outside the original crop are exposed. */
+.portrait-edges {
+  position: absolute;
+  width: 77.2%;
+  aspect-ratio: 1122 / 1402;
+  left: 22.8%;
+  top: -37.6%;
+  clip-path: polygon(0 0, 100% 0, 100% 25%, 0 25%, 0 68%, 100% 68%, 100% 100%, 0 100%);
+  mask-image:
+    linear-gradient(90deg, transparent, black 20%), linear-gradient(transparent, black 9% 85%, transparent);
+  mask-composite: intersect;
+}
+.look-frame {
+  display: block;
+  position: relative;
+  width: 100%;
+  mask-image: linear-gradient(transparent, black 8% 96%, transparent);
+}
+.clasp-beam {
+  pointer-events: none;
+  opacity: 0.42;
+  transform: translateY(calc(940px - 800px * var(--near)));
 }
 .look-frame > image,
 .portrait-preview {
   opacity: 0;
   mix-blend-mode: plus-lighter;
+}
+.campaign[data-worn='true'] .look-frame > image,
+.campaign[data-worn='true'] .portrait-preview {
   transition: opacity 0.46s;
 }
 .look-frame > .worn[data-load='ready'],
@@ -179,16 +210,13 @@
   transform: translateY(-4px);
   filter: brightness(1.22);
 }
-@media (max-aspect-ratio: 17/10) {
-  .look-frame {
-    mask-image: linear-gradient(transparent 0%, #000 9% 94%, transparent);
-  }
-}
-@media (min-aspect-ratio: 21/10) {
-  .look-frame {
-    right: max(0px, calc((100% - var(--frame)) * 0.35));
-    mask-image: linear-gradient(90deg, transparent, #000 24% 93%, transparent);
-  }
+/* Vignette the side edges without clipping the tall portrait above or below. */
+.portrait-camera::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: -38% 0 -56%;
+  background: linear-gradient(90deg, #06191a, transparent 20% 92%, #06191a);
 }
 @media (orientation: landscape) and (max-height: 565px) {
   .campaign .end-copy {
@@ -218,13 +246,13 @@
   }
 }
 @media (max-aspect-ratio: 11/10) {
-  .look-frame {
-    width: min(174vw, 110svh);
+  .portrait-camera {
+    width: min(182vw, 91svh);
     left: 50%;
     right: auto;
-    top: 32%;
+    top: 33%;
     translate: -65% -50%;
-    mask-image: linear-gradient(transparent, #000 10% 94%, transparent);
+    transform: translate3d(0, calc(var(--near) * 15svh), 0) scale(calc(1 + var(--near) * 0.42));
   }
   .campaign .clasp:after {
     display: none;
@@ -305,9 +333,9 @@
   .campaign .end-copy {
     bottom: 8.5%;
   }
-  .look-frame {
-    width: min(175vw, 103svh);
-    top: 31.5%;
+  .portrait-camera {
+    width: min(175vw, 89svh);
+    top: 33%;
   }
   .campaign .end-copy h2 {
     margin-bottom: 1.4svh;
@@ -326,22 +354,25 @@
     display: flex;
     margin-bottom: 1.7svh;
   }
-  .look-frame {
+  .portrait-camera {
     width: 181vw;
-    top: 32.5%;
+    top: 33%;
   }
   .campaign .end-copy {
     bottom: 8.5%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .clasp-beam {
+    display: none;
+  }
   .gold-light,
   .gold-light rect,
   .piece-tag {
     animation: none;
   }
-  .look-frame > image,
-  .portrait-preview,
+  .campaign[data-worn='true'] .look-frame > image,
+  .campaign[data-worn='true'] .portrait-preview,
   .look-tray button span {
     transition: none;
   }

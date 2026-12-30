@@ -1,7 +1,7 @@
 import { photo } from './collection'
 import { bufferSize } from './story.js'
 
-export function startRenderer(host, ready) {
+export function startRenderer(host, portrait, ready) {
   let canvas, worker, view, watchdog
   let closed = false,
     busy = true,
@@ -13,7 +13,21 @@ export function startRenderer(host, ready) {
   const asset = (name) => new URL(photo(name), document.baseURI).href
   const urls = { relief: asset('nagash-preview.webp'), stamp: asset('emblem.webp') }
   function measure() {
-    return bufferSize(host.clientWidth, host.clientHeight, devicePixelRatio)
+    // Measure the near end of the camera path on layout changes only. Restore
+    // the current scroll position before paint, including during rotation.
+    const near = portrait.style.getPropertyValue('--near')
+    portrait.style.setProperty('--near', 1)
+    const frame = portrait.getBoundingClientRect()
+    const stage = host.getBoundingClientRect()
+    portrait.style.setProperty('--near', near)
+    const pendant = {
+      x: frame.left - stage.left + frame.width * (1186 / 1774),
+      y: frame.top - stage.top + frame.height * (643 / 887),
+      width: frame.width * (188 / 1774),
+    }
+    host.parentElement.style.setProperty('--pendant-x', pendant.x + 'px')
+    host.parentElement.style.setProperty('--pendant-y', pendant.y + 'px')
+    return { ...bufferSize(host.clientWidth, host.clientHeight, devicePixelRatio), pendant }
   }
   const resize = new ResizeObserver(() => {
     const next = measure()
