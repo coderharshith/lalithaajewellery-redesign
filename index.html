@@ -15,11 +15,41 @@
         hero.rel = 'preload'
         hero.as = 'image'
         hero.fetchPriority = 'high'
-        hero.href = './lalithaa/palace.webp'
+        hero.type = 'image/avif'
+        const suffix = matchMedia('(max-width: 740px)').matches ? '-mobile.avif' : '.avif'
+        hero.href = './lalithaa/palace' + suffix
+        hero.onload = () => {
+          if (location.hash && location.hash !== '#/') return
+          const last = hero.cloneNode()
+          last.fetchPriority = 'low'
+          last.href = './lalithaa/finalpose' + suffix
+          document.head.append(last)
+        }
         document.head.append(hero)
       }
     </script>
-    <style>html, body { margin: 0 } html:has(#root:empty) { background: #061517 }</style>
+    <style>
+      html, body { margin: 0 }
+      #root:empty {
+        display: grid;
+        place-items: center;
+        height: 100svh;
+        background: radial-gradient(ellipse at 60% 40%, #103433, #061517 72%);
+      }
+      #root:empty::before {
+        content: '';
+        width: 18px;
+        height: 18px;
+        transform: rotate(45deg);
+        border: 1px solid #ebcb8d;
+        outline: 1px solid #ebcb8d55;
+        outline-offset: 5px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #root:empty::before { animation: glimmer 1.1s ease-in-out alternate infinite }
+        @keyframes glimmer { from { opacity: .3 } to { opacity: 1 } }
+      }
+    </style>
     <title>A moment all her own · Lalithaa Jewellery</title>
   </head>
   <body>

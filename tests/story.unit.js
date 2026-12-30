@@ -1,8 +1,32 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
+import sharp from 'sharp'
+import { looks } from '../src/looks.js'
+import previews from '../src/scene-previews.json' with { type: 'json' }
 import { bufferSize, follow, sceneAt } from '../src/story.js'
 import { localItems, media, products } from '../src/collection.js'
+
+test('each story shot has a preview, compact web variants and a full-size fallback', async () => {
+  const shots = ['palace', 'held', ...looks.map(({ image }) => image.split('.')[0])]
+  for (const name of [...shots, 'edits', 'tnagar', 'velvetcase-preview', 'look-boxes-preview']) {
+    const base = 'static/lalithaa/' + name
+    const tiny = await sharp(Buffer.from(previews[name].split(',')[1], 'base64')).metadata()
+    assert.equal(tiny.format, 'webp')
+    let limit = statSync(base + '.webp').size
+    for (const suffix of shots.includes(name) ? ['', '-mobile'] : ['']) {
+      const path = base + suffix + '.avif'
+      const { width, height } = await sharp(path).metadata()
+      if (shots.includes(name)) {
+        assert.equal(width, suffix ? 1280 : 1774)
+        assert.equal(width, height * 2)
+      }
+      const bytes = statSync(path).size
+      assert.ok(bytes < limit, path)
+      limit = bytes
+    }
+  }
+})
 
 test('opening, lifting and fastening stay ordered, reversible and fully covered', () => {
   let last = -1

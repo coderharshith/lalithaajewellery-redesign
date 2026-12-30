@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { byId, href, media, photo } from './collection'
+import { byId, href } from './collection'
+import { ImageAsset, SceneImage, sceneSources } from './Images'
+import previews from './scene-previews.json'
 import { looks } from './looks'
-import { Save } from './Shared'
+import { ItemPhoto, Save } from './Shared'
 import { TryOn } from './ar/TryOn'
 import './lookbook.css'
 
@@ -68,7 +70,9 @@ function PieceLinks({ look, imageId, show, dismiss, close, active }) {
   )
 }
 
-export function Portrait({ look, prepared }) {
+export function Portrait({ look, prepared, mobile }) {
+  const first = useRef(look)
+  const [firstState, setFirstState] = useState('pending')
   const [tag, setTag] = useState(null)
   const prefix = useId()
   const timer = useRef()
@@ -129,19 +133,28 @@ export function Portrait({ look, prepared }) {
           role="group"
           aria-label={look.name + ' set. Select the necklace, earrings or bangles to view a design.'}
         >
-          {looks.map((option) => (
-            <image
-              key={option.key}
-              id={prefix + option.key}
-              aria-hidden="true"
-              href={prepared && (option === look || prepared === 2) ? photo(option.image) : undefined}
-              decoding="async"
-              onLoad={(e) => e.currentTarget.decode?.().catch(() => {})}
-              width="1774"
-              height="887"
-              className={look === option ? 'worn' : ''}
-            />
-          ))}
+          <g className="portrait-preview" aria-hidden="true">
+            <image href={previews[look.image.split('.')[0]]} width="1774" height="887" />
+          </g>
+          {prepared > 0 &&
+            looks
+              .filter(
+                (option) =>
+                  option === first.current || option === look || (prepared === 2 && firstState !== 'pending'),
+              )
+              .map((option) => (
+                <ImageAsset
+                  svg
+                  key={option.key}
+                  id={prefix + option.key}
+                  aria-hidden="true"
+                  sources={sceneSources(option.image.split('.')[0], mobile)}
+                  onSettled={option === first.current ? setFirstState : undefined}
+                  width="1774"
+                  height="887"
+                  className={look === option ? 'worn' : ''}
+                />
+              ))}
           <PieceLinks
             look={look}
             imageId={prefix + look.key}
@@ -161,7 +174,7 @@ export function Portrait({ look, prepared }) {
           onPointerEnter={cancel}
           onPointerLeave={dismiss}
         >
-          <img src={media(tag.item)} alt="" />
+          <ItemPhoto p={tag.item} thumbnail alt="" />
           <span>
             {tag.item.name}
             <small>{tag.item.code} · View piece</small>
@@ -202,12 +215,9 @@ export function LookPicker({ look, choose }) {
             aria-label={'Try on the ' + option.name + ' set'}
             onClick={() => choose(option)}
           >
-            <span
-              style={{
-                backgroundImage: 'url(' + photo('look-boxes-preview.webp') + ')',
-                backgroundPosition: (index % 2) * 100 + '% ' + (index < 2 ? 0 : 100) + '%',
-              }}
-            />
+            <span style={{ '--left': -(index % 2) * 100 + '%', '--top': index < 2 ? '0%' : '-100%' }}>
+              <SceneImage name="look-boxes-preview" alt="" fetchPriority="low" />
+            </span>
             {option.name}
           </button>
         ))}

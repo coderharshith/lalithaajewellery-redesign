@@ -11,7 +11,8 @@ import {
   Play,
   X,
 } from 'lucide-react'
-import { stores, rates, photo, href } from './collection'
+import { stores, rates, href } from './collection'
+import { SceneImage } from './Images'
 import { describeDistance, storeTitle, useNearby } from './locations'
 import './visit.css'
 
@@ -57,8 +58,8 @@ function Frontage() {
   }, [])
   return (
     <a href="#/showroom" className="frontage" aria-label="Enter the T. Nagar showroom in 3D">
-      <img
-        src={photo('tnagar.webp')}
+      <SceneImage
+        name="tnagar"
         alt="Evening rendering of Lalithaa Jewellery on Usman Road"
         loading="lazy"
       />

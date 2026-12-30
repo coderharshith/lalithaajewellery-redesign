@@ -1,0 +1,89 @@
+/* The soft image and full-size photo share the same crop. Leave the
+   preview visible through decoding and if the host loses both sources. */
+.scene-preview {
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+  overflow: hidden;
+  filter: blur(5px);
+}
+.scene-preview + img {
+  opacity: 0;
+}
+.scene-preview + img[data-load='ready'] {
+  opacity: 1;
+  transition: opacity 0.24s ease-out;
+}
+.scene-preview:has(+ img[data-load='ready']) {
+  visibility: hidden;
+  transition: visibility 0s 0.25s;
+}
+/* Keep the sprite crop identical before and after decoding. */
+.arches i :is(img, .scene-preview),
+.look-tray button > span :is(img, .scene-preview) {
+  position: absolute;
+  width: 200%;
+  max-width: none;
+  height: 200%;
+  left: var(--left);
+  top: var(--top);
+  background-size: 100% 100%;
+}
+.arches i :is(img, .scene-preview) {
+  width: 300%;
+}
+.item-photo[data-load='pending'] {
+  background-color: #f0e6d5;
+  color: transparent;
+}
+:is(.gallery, .product-image, .thumbs button, .zoom .dialog-content):has(> .item-photo[data-load='pending']) {
+  background: radial-gradient(ellipse at 50% 34%, #faf3e6, #efe3cd 88%);
+}
+:is(.gallery, .product-image, .thumbs button, .zoom .dialog-content) > .item-photo[data-load='pending'] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .item-photo[data-load='ready'] {
+    animation: reveal-image 0.2s ease-out;
+  }
+  @keyframes reveal-image {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* Move a single sheen with transforms. Never animate a full-size blur. */
+  .scene-preview:has(+ img[data-load='pending'])::after,
+  .clasp:has(.worn[data-load='pending'])::before,
+  :is(.gallery, .product-image, .thumbs button, .zoom .dialog-content):has(
+      > .item-photo[data-load='pending']
+    )::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(108deg, transparent 27%, #fffdf4aa 50%, transparent 73%);
+    animation: image-sheen 1.6s ease-in-out infinite;
+  }
+  .scene-preview::after,
+  .clasp::before {
+    z-index: 1;
+    opacity: 0.24;
+  }
+  @keyframes image-sheen {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-preview + img[data-load='ready'],
+  .scene-preview:has(+ img[data-load='ready']) {
+    transition: none;
+  }
+}

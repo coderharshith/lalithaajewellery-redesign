@@ -1,8 +1,9 @@
-import { useRef, useLayoutEffect, useState, useEffect } from 'react'
+import { useRef, useLayoutEffect, useState, useCallback } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Play, Pause, RotateCcw, ChevronDown } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { photo, href, products, localItems, primary } from './collection'
+import { href, products, localItems, primary } from './collection'
+import { SceneImage } from './Images'
 import { ProductCard } from './Shared'
 import { sceneAt, follow } from './story.js'
 import { startRenderer } from './filmRenderer'
@@ -41,8 +42,8 @@ function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, pre
   }
   function paint(p) {
     progress = p
-    // Stagger the close-up, main portrait and alternative looks so the
-    // browser doesn't decode five large images at the first wheel tick.
+    // A fast scroll can outrun the first photo. Start the next shots immediately
+    // in that case, without waiting for the opening decode.
     const needed = p > 0.46 ? 2 : p > 0.012 ? 1 : 0
     if (needed > prepared) {
       prepared = needed
@@ -202,6 +203,8 @@ export function Campaign({ tryOn = false, lookKey }) {
   const [playing, play] = useState(false)
   const initial = looks.find((option) => option.key === lookKey)
   const [prepared, prepare] = useState(tryOn ? 2 : 0)
+  const [mobile] = useState(() => matchMedia('(max-width: 740px)').matches)
+  const warmStory = useCallback(() => prepare((level) => Math.max(level, 1)), [])
   const [look, choose] = useState(initial ?? looks[0])
   useLayoutEffect(() => {
     film.current = direct(
@@ -219,31 +222,32 @@ export function Campaign({ tryOn = false, lookKey }) {
     <div ref={section} className={'journey' + (tryOn ? ' preview-on' : '')}>
       <section className="campaign" aria-label="The Nagash necklace story" ref={stage}>
         <div className="film-layer opening">
-          <img
-            src={photo('palace.webp')}
+          <SceneImage
+            name="palace"
+            mobile={mobile}
+            onSettled={warmStory}
             fetchPriority="high"
             alt="A woman rests her hand on a peacock velvet jewellery case."
           />
         </div>
         <div className="film-layer case-still">
-          <img
+          <SceneImage
+            name="velvetcase-preview"
             fetchPriority="low"
-            decoding="async"
-            src={photo('velvetcase-preview.webp')}
             alt="She opens the case and takes the gold necklace in both hands."
           />
         </div>
         <div className="scene3d" aria-hidden="true" />
         <div className="film-layer lift-still">
-          <img
+          <SceneImage
+            name="held"
+            mobile={mobile}
+            enabled={prepared > 0}
             fetchPriority="low"
-            decoding="async"
-            onLoad={(e) => e.currentTarget.decode?.().catch(() => {})}
-            src={prepared ? photo('held.webp') : undefined}
             alt="She lifts the ruby and green drop necklace to her collarbones."
           />
         </div>
-        <Portrait look={look} prepared={prepared} />
+        <Portrait look={look} prepared={prepared} mobile={mobile} />
         <div className="film-shade" />
         <div className="light-leak" />
         <div className="intro-copy film-copy">
@@ -310,21 +314,7 @@ function Collection() {
   const results = products
     .filter((p) => p.kind === style)
     .sort((a, b) => Number(localItems.has(b.id)) - Number(localItems.has(a.id)))
-  const grid = useRef(null),
-    arches = useRef(null)
-  useEffect(() => {
-    const row = arches.current
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        row.style.setProperty('--portraits', 'url(' + photo('edits.webp') + ')')
-        observer.disconnect()
-      },
-      { rootMargin: '100% 0px' },
-    )
-    observer.observe(row)
-    return () => observer.disconnect()
-  }, [])
+  const grid = useRef(null)
   function change(s, scroll = true) {
     select(s)
     limit(8)
@@ -345,16 +335,13 @@ function Collection() {
             Jewellery by <em>style</em>
           </h2>
         </div>
-        <div className="arches" ref={arches}>
+        <div className="arches">
           {families.map(([key, label], i) => (
             <button key={key} aria-pressed={style === key} onClick={() => change(key)}>
               <span>
-                <i
-                  style={{
-                    backgroundImage: 'var(--portraits)',
-                    backgroundPosition: (i % 3) * 50 + '% ' + (i < 3 ? 0 : 100) + '%',
-                  }}
-                />
+                <i style={{ '--left': -(i % 3) * 100 + '%', '--top': i < 3 ? '0%' : '-100%' }}>
+                  <SceneImage name="edits" loading="lazy" alt="" />
+                </i>
               </span>
               <h3>{label}</h3>
             </button>

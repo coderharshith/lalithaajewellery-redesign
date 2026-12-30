@@ -97,9 +97,15 @@ export function startRenderer(host, ready) {
     canvas = document.createElement('canvas')
     if (!canvas.transferControlToOffscreen || !window.Worker) return fallback()
     try {
-      const { default: StudioWorker } = await import('./atelier.worker.js?worker&inline')
-      if (closed) return
-      worker = new StudioWorker()
+      // Only the portable HTML needs an encoded worker. Let the browser
+      // stream and cache the worker script directly on the hosted site.
+      if (import.meta.env.MODE === 'standalone') {
+        const { default: StudioWorker } = await import('./atelier.worker.js?worker&inline')
+        if (closed) return
+        worker = new StudioWorker()
+      } else {
+        worker = new Worker(new URL('./atelier.worker.js', import.meta.url), { type: 'module' })
+      }
       worker.onmessage = ({ data }) => present(data)
       worker.onerror = (e) => {
         e.preventDefault()

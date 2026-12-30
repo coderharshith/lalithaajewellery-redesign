@@ -4,6 +4,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 // Embed local photography so Three.js can load it from file:// as well.
 const photos = {}
 for (const filename of await readdir('static/lalithaa')) {
+  if (filename.endsWith('.avif')) continue // Online variants of the embedded originals.
   const image = await readFile('static/lalithaa/' + filename)
   const mime = filename.endsWith('.svg') ? 'image/svg+xml' : 'image/webp'
   photos[filename] = 'data:' + mime + ';base64,' + image.toString('base64')
@@ -17,6 +18,7 @@ for (const dir of ['ar', 'vision']) {
   }
 }
 const { output } = await build({
+  mode: 'standalone',
   build: {
     write: false,
     cssCodeSplit: false,

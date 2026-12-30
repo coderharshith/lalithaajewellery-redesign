@@ -8,21 +8,17 @@ async function position(page, t) {
   }, t)
 }
 
-test('homepage prioritises the opening, brings in the portraits on demand and keeps AR opt-in', async ({
-  page,
-}) => {
+test('homepage warms the last shot, defers other looks and keeps AR opt-in', async ({ page }) => {
   const urls = []
   page.on('request', (request) => urls.push(request.url()))
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('A moment all her own.')
   await expect(page.locator('.scene3d')).toHaveAttribute('data-mode', 'worker', { timeout: 18000 })
-  expect(urls.some((url) => url.endsWith('/palace.webp'))).toBe(true)
+  expect(urls.filter((url) => /\/palace[.-]/.test(url))).toEqual([expect.stringMatching(/\/palace\.avif$/)])
+  await expect(page.locator('.lift-still img')).toHaveAttribute('data-load', 'ready')
+  await expect(page.locator('.look-frame .worn')).toHaveAttribute('data-load', 'ready')
   expect(
-    urls.filter((url) =>
-      /finalpose|look-emerald|look-peacock|look-polki|held\.webp|edits\.webp|\/vision\/|pin-centres/.test(
-        url,
-      ),
-    ),
+    urls.filter((url) => /look-emerald|look-peacock|look-polki|edits\.|\/vision\/|pin-centres/.test(url)),
   ).toEqual([])
   await page.locator('.discover').click()
   await expect(page.locator('.look-tray')).toBeVisible()

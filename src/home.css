@@ -17,7 +17,7 @@
 .film-layer,
 .scene3d,
 .film-shade,
-.film-layer img,
+.film-layer :is(img, .scene-preview),
 .scene3d canvas {
   position: absolute;
   inset: 0;
@@ -37,8 +37,9 @@
   will-change: transform;
   transform-origin: 49% 84%;
 }
-.opening img {
+.opening :is(img, .scene-preview) {
   object-position: 53% 55%;
+  background-position: 53% 55%;
 }
 .case-still,
 .lift-still {
@@ -321,7 +322,7 @@
   text-align: center;
   transition: color 0.4s;
 }
-.arches span {
+.arches button > span {
   position: relative;
   display: block;
   border-radius: 50% 50% 0 0/41% 41% 0 0;
@@ -337,14 +338,13 @@
   position: absolute;
   display: block;
   inset: 0 -12%;
-  background-size: 300% 200%;
   transition: transform 0.8s;
 }
 .arches button:hover i {
   transform: scale(1.074);
 }
-.arches button:hover span,
-.arches button[aria-pressed='true'] span {
+.arches button:hover > span,
+.arches button[aria-pressed='true'] > span {
   transform: translateY(-8px);
   outline-color: var(--brass);
 }
@@ -453,8 +453,9 @@
   }
 }
 @media (min-width: 741px) and (max-aspect-ratio: 13/10) {
-  .opening img {
+  .opening :is(img, .scene-preview) {
     object-position: 55% 50%;
+    background-position: 55% 50%;
   }
   .film-copy {
     left: 6%;
@@ -479,24 +480,25 @@
   .film-layer img {
     object-position: center;
   }
-  .opening img {
+  .opening :is(img, .scene-preview) {
     height: 66%;
     object-position: 64% center;
+    background-position: 64% center;
     mask-image: linear-gradient(black 74%, transparent 100%);
   }
-  .lift-still img,
-  .case-still img {
+  .lift-still :is(img, .scene-preview),
+  .case-still :is(img, .scene-preview) {
     height: 79%;
     top: 11%;
     object-fit: cover;
     mask-image: linear-gradient(transparent, #000 15% 84%, transparent);
   }
-  .lift-still img {
+  .lift-still :is(img, .scene-preview) {
     height: min(80vw, 68%);
     top: 50%;
     transform: translateY(-50%);
   }
-  .case-still img {
+  .case-still :is(img, .scene-preview) {
     height: min(90vw, 72%);
     top: 50%;
     transform: translateY(-50%);
@@ -579,7 +581,7 @@
     font-size: 20px;
     margin-top: 18px;
   }
-  .arches span {
+  .arches button > span {
     outline-offset: 3px;
   }
   .metal-links {

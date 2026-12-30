@@ -4,7 +4,17 @@
 
 ## What changed
 
-The home page prioritises the opening photograph. Scrolling loads the necklace close-up and first portrait, followed by the three alternative looks. The style portraits load as their section approaches. Compact card images and local primary photographs remove the dependency on external image hosts while browsing. Extra angles and certain high-resolution zoom views can still use the official image service.
+The home page requests the opening photograph first. When it arrives, a low-priority preload starts the final portrait. The close-up loads after the opening decodes, or as soon as the visitor scrolls. The other three looks wait for the second half of the story and the first portrait, unless the visitor selects a look directly. Embedded previews preserve the crop during loading. WebP originals back up the AVIF images and remain available in the portable HTML.
+
+| Campaign photo | Original WebP | Desktop AVIF | Phone AVIF |
+| --- | ---: | ---: | ---: |
+| Opening | 321 KB | 87 KB | 45 KB |
+| Necklace close-up | 567 KB | 185 KB | 99 KB |
+| Final Nagash portrait | 383 KB | 110 KB | 56 KB |
+
+These are individual file sizes rounded to decimal KB. The three images together went from 1,270,790 bytes to 382,278 on desktop and 199,347 on phones. The opening and final portrait now load before a typical scroll reaches them, so the initial sample includes more shots.
+
+The gallery uses fixed-size placeholders while photos decode. A failed thumbnail can use the local large photo and vice versa. Extra angles and some zoom views still use the official service. A stalled request advances to the next source after 15 seconds. Lazy images start this timer only when visible. Exhausted requests stop the animation and retry when the browser comes back online. The [loading tests](tests/loading.spec.js) exercise delayed responses, interrupted requests, missing files, reduced motion, reconnects and rapid selections.
 
 The page uses native scrolling. The [story timing](src/story.js) eases small wheel steps over time and settles immediately on large jumps and endpoints. New shots fade in over an opaque scene. The reduced-motion setting switches between four still compositions. A gold lotus introduces the collection, and the modelled velvet case has a gold border and a foil logo on the outside.
 
@@ -15,16 +25,32 @@ On supported browsers [the renderer](src/filmRenderer.js) prepares the scene in 
 | Check | Result |
 | --- | --- |
 | Production build | Passed for the served app and portable HTML |
-| [AR unit tests](tests/ar.unit.js) and [story unit tests](tests/story.unit.js) | 16 of 16 passed |
-| [Browser suite](tests/) | 33 of 33 passed |
+| [AR unit tests](tests/ar.unit.js) and [story unit tests](tests/story.unit.js) | 17 of 17 passed |
+| [Browser suite](tests/) | 39 of 39 passed |
+| Production product photos | All 1,400 primary photos and 144 smaller card images decoded successfully |
 | [Catalogue rendering](scripts/check-ar.mjs) | 1,400 designs and 1,695 components rendered, no empty or near-opaque components flagged |
 | [Scroll benchmark](scripts/scroll-check.mjs) | Both layouts reached all three target positions without page errors |
 
 The original browser run failed one wrist-motion check. The first hand estimate on a small angled wrist in the campaign image was about 59 pixels from its settled position. The [tracking worker](static/vision/fit-worker.js) now refines the hand crop on acquisition before presenting a result. The same sample started within 6 pixels of its settled position. The revised test checks the initial position as well as the shift after a 90-pixel move. It passed three consecutive standalone runs and the full suite. This is a synthetic input check. AR uses visual overlays and cannot determine physical jewellery size. The tests used virtual video and photo fixtures.
 
-## Local scroll measurements
+## Responsive image checks
 
-The comparison uses the archived AR build and the current Vite production build in local headless Chrome. Desktop was 1440 × 900 at pixel ratio 1. Mobile was a 390 × 844 emulated viewport at pixel ratio 2. No physical phone was tested. The benchmark starts after the opening image decodes and a 1.8 second wait. It scrolls the story in six seconds, the gallery in 2.6 seconds and the return journey in 3.4 seconds. These results describe individual runs. Device speed, GPU, network, browser caching and other activity affect results.
+The served production build ran under `/lalithaajewellery-redesign/` on a local preview server with Chrome emulating a 4 Mbps connection and 120 ms latency. The opening photo finished downloading at 727 ms on the 390 px viewport and 1,088 ms on the 1,440 px viewport. The final portrait finished at 1,160 ms and 1,493 ms respectively. These are network completion times from navigation start. They exclude decoding and painting. Both runs showed the portrait after jumping to the last shot and loaded the first eight gallery cards with no HTTP errors. These checks did not use the live hosting service.
+
+The local scroll benchmark also ran against commit `e621f16` and the responsive build back to back in headless Chrome. All six scroll targets were reached on both builds. The table shows the 95th percentile interval between animation callbacks in milliseconds. Smaller values mean fewer long gaps.
+
+| Viewport | Build | Story | Gallery | Return |
+| --- | --- | ---: | ---: | ---: |
+| 1440 × 900 | Previous | 117 | 33 | 50 |
+| 1440 × 900 | Responsive | 117 | 17 | 34 |
+| 390 × 844 | Previous | 50 | 17 | 50 |
+| 390 × 844 | Responsive | 33 | 17 | 17 |
+
+Desktop 3D rendering still showed occasional pauses. The longest story interval was 550 ms in the responsive build and 600 ms in the previous build. The mobile largest contentful paint sample changed from 660 ms to 380 ms. The desktop baseline had no paint sample at the measurement cutoff, so the comparison cannot establish a desktop paint improvement. Timings vary with system load.
+
+## Historical scroll measurements
+
+The original comparison below uses the archived AR build and the production build before the responsive image update. Desktop was 1440 × 900 at pixel ratio 1. Mobile was a 390 × 844 emulated viewport at pixel ratio 2. No physical phone was tested. The benchmark starts after the opening image decodes and a 1.8 second wait. It scrolls the story in six seconds, the gallery in 2.6 seconds and the return journey in 3.4 seconds. These results describe individual runs. Device speed, GPU, network, browser caching and other activity affect results.
 
 | Measurement | Before | Updated |
 | --- | ---: | ---: |
@@ -41,7 +67,7 @@ The comparison uses the archived AR build and the current Vite production build 
 | Desktop longest return frame interval | 34 ms | 17 ms |
 | Mobile longest return frame interval | 67 ms | 66 ms |
 
-The initial asset comparison sums the original file sizes of unique local URLs observed by the browser before scrolling. Compression reduces the bytes transferred over a network. The portable HTML embeds all primary assets and models, so it starts with a much larger file. Use the served version for the fastest start. Vite flags the approximately 783 kB worker bundle. It loads separately from the initial application script.
+The initial asset comparison sums the original file sizes of unique local URLs observed by the browser before scrolling. Compression reduces the bytes transferred over a network. The portable HTML embeds all primary assets and models, so it starts with a much larger file. Use the served version for the fastest start. The hosted build now loads a separately cacheable 3D worker. The portable build embeds the worker.
 
 The frame intervals measure browser animation callbacks. The worker can render fewer 3D frames on a slower GPU. Both story runs had a median interval of 17 ms in the updated build. Four desktop story intervals and one mobile interval exceeded 50.5 ms. A 93 ms main-thread task occurred during the desktop gallery test window, which includes a short settling period. Occasional hitches remain possible. The video is a frame-by-frame demonstration with the playback controls hidden, independent of these live measurements.
 

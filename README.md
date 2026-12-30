@@ -59,9 +59,11 @@ The browser tests launch installed Chrome through Playwright, run a preview serv
 | `src/collection.js`, `src/*.json` | Catalogue records, asset selection, links and collection rules |
 | `static/lalithaa` | Production images and official SVG logo |
 | `scripts/thumbnails.mjs`, `static/cards` | Build and store small previews for the high-resolution gallery images |
+| `src/Images.jsx`, `src/images.css` | Keep previews and skeletons visible until photos decode, recover from failed requests and retry on reconnect |
+| `scripts/story-images.mjs`, `src/scene-previews.json` | Generate responsive AVIF files and tiny embedded previews from the campaign WebPs |
 | `scripts/standalone.mjs` | Portable preview generator |
 
-The optional `scripts/photos.mjs` prepares WebP files from the original photography in the workspace's `public/lalithaa` directory. Those raw captures are omitted from the ZIP. The packaged WebP files are sufficient to run, modify and rebuild the website.
+The optional `scripts/photos.mjs` prepares WebP files from the original photography in the workspace's `public/lalithaa` directory. Those raw captures are omitted from the ZIP. All files for a normal build are checked in. After replacing campaign WebPs, run `node scripts/thumbnails.mjs` followed by `node scripts/story-images.mjs` to refresh the smaller sizes and previews before building.
 
 ## Sources and scope
 

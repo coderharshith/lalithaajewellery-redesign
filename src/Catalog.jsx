@@ -202,7 +202,7 @@ export function Product({ p }) {
       <div className="detail">
         <div>
           <button className="gallery" onClick={() => set(true)} aria-label="Enlarge product">
-            <ItemPhoto p={p} index={i} />
+            <ItemPhoto p={p} index={i} fetchPriority="high" />
             <span className="enlarge">
               <Expand />
             </span>
@@ -215,7 +215,7 @@ export function Product({ p }) {
                 onClick={() => pick(index)}
                 aria-label={'Photo ' + (index + 1)}
               >
-                <ItemPhoto p={p} index={index} />
+                <ItemPhoto p={p} index={index} loading="lazy" fetchPriority="low" />
               </button>
             ))}
           </div>
@@ -301,7 +301,7 @@ export function Product({ p }) {
                   const match = byId.get(id)
                   return (
                     <a href={href('product/' + id)} key={id}>
-                      <ItemPhoto p={match} />
+                      <ItemPhoto p={match} thumbnail loading="lazy" />
                       <span>
                         {match.name}
                         <small>{match.code}</small>

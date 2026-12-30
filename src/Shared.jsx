@@ -1,4 +1,5 @@
 import { createContext, useContext, useRef, useEffect, useState } from 'react'
+import { ImageAsset } from './Images'
 import { ArrowRight, Heart, X, ArrowUpRight, Plus, Minus, Search, MapPin, Gem, Phone } from 'lucide-react'
 import {
   primary,
@@ -22,38 +23,35 @@ export const Shop = createContext(null)
 export const useShop = () => useContext(Shop)
 
 export function ItemPhoto({ p, index = 0, zoom = false, thumbnail = false, ...props }) {
-  const src =
-    thumbnail && localItems.has(p.id) && !globalThis.lalithaaPhotos
-      ? './cards/' + p.id + '.webp'
-      : zoom && !index && p.zoom && p.id !== 2003
-        ? 'https://media.lalithaajewellery.com/uploads/products/' + p.zoom
-        : media(p, index)
-  const [attempt, retry] = useState(null)
-  const fallback = attempt?.src === src ? attempt.index : 0
-  const alt = media(p, index)
+  const primary = media(p, index)
+  const card =
+    !index && localItems.has(p.id) && !globalThis.lalithaaPhotos ? './cards/' + p.id + '.webp' : null
+  // Try both local sizes before leaving the site. Never show the front
+  // of the piece in place of a selected side or rear angle.
   const sources = [
-    ...new Set([
-      src,
-      alt,
-      mediaRoot + p.media[index],
-      'https://lalithaa-media.s3.ap-south-1.amazonaws.com/uploads/products/' + p.media[index],
-      ...(!index && p.media[1] ? [media(p, 1)] : []),
-    ]),
+    ...new Set(
+      [
+        zoom && !index && p.zoom && p.id !== 2003 && mediaRoot + p.zoom,
+        thumbnail && card,
+        primary,
+        card,
+        mediaRoot + p.media[index],
+        'https://lalithaa-media.s3.ap-south-1.amazonaws.com/uploads/products/' + p.media[index],
+        ...(!index && p.media[1] ? [media(p, 1)] : []),
+      ].filter(Boolean),
+    ),
   ]
-  if (!sources[fallback])
-    return (
-      <span className="photo-missing">
-        <Gem />
-        Photo unavailable
-      </span>
-    )
   return (
-    <img
-      key={sources[fallback]}
-      src={sources[fallback]}
-      decoding="async"
+    <ImageAsset
+      sources={sources}
       alt={p.name}
-      onError={() => retry({ src, index: fallback + 1 })}
+      className="item-photo"
+      unavailable={
+        <span className="photo-missing">
+          <Gem />
+          Photo unavailable
+        </span>
+      }
       {...props}
     />
   )
