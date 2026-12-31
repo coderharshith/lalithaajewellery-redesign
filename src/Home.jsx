@@ -13,6 +13,7 @@ import { looks } from './looks'
 import Visit from './Visit'
 
 gsap.registerPlugin(ScrollTrigger)
+const phoneQuery = '(max-width: 740px)'
 const chapters = ['The invitation', 'The unveiling', 'The first touch', 'The finishing touch']
 
 function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, prepare) {
@@ -29,6 +30,7 @@ function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, pre
     now = el('.current-shot'),
     line = el('.progress i')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const phone = matchMedia(phoneQuery)
   let render, destroy, playback, frame
   let progress = tryOn && (reduce || startWorn) ? 1 : 0
   let target = progress,
@@ -91,7 +93,7 @@ function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, pre
     frame = null
   }
   function scrub(p) {
-    if (playback) return
+    if (playback || (phone.matches && p === progress && !frame)) return
     target = p
     if (reduce || p === 0 || p === 1 || Math.abs(p - progress) > 0.24) {
       cancelStep()
@@ -147,9 +149,40 @@ function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, pre
       },
     })
   }
-  const trigger = tryOn
-    ? null
-    : ScrollTrigger.create({
+  // The homepage starts at y=0. On narrow screens use the browser's native
+  // scroll position without refreshing a ScrollTrigger as the toolbar moves.
+  let trigger, width, height
+  function readPhoneScroll() {
+    scrub(Math.max(0, Math.min(1, window.scrollY / length)))
+  }
+  function measurePhone() {
+    if (!phone.matches) return
+    // Ignore small height-only changes. Rotation, split view and larger
+    // resizes still remeasure the CSS small viewport before the next paint.
+    if (width === innerWidth && Math.abs(innerHeight - height) <= Math.min(160, height * 0.22)) return
+    width = innerWidth
+    height = innerHeight
+    journey.style.removeProperty('--phone-vh')
+    journey.style.setProperty('--phone-vh', stage.clientHeight / 100 + 'px')
+    length = journey.clientHeight - stage.clientHeight
+    readPhoneScroll()
+  }
+  function unbindScroll() {
+    trigger?.kill()
+    trigger = null
+    removeEventListener('scroll', readPhoneScroll)
+    removeEventListener('resize', measurePhone)
+    journey.style.removeProperty('--phone-vh')
+    width = undefined
+  }
+  function bindScroll() {
+    unbindScroll()
+    if (phone.matches) {
+      measurePhone()
+      addEventListener('scroll', readPhoneScroll, { passive: true })
+      addEventListener('resize', measurePhone)
+    } else {
+      trigger = ScrollTrigger.create({
         trigger: journey,
         start: 'top top',
         end: () => {
@@ -159,8 +192,19 @@ function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, pre
         onUpdate: ({ progress: p }) => scrub(p),
         onRefresh: ({ progress: p }) => scrub(p),
       })
+    }
+  }
+  if (!tryOn) {
+    bindScroll()
+    phone.addEventListener('change', bindScroll)
+  }
   function interrupt(e) {
-    if (!playback || (e.type === 'pointerdown' && stage.contains(e.target))) return
+    if (!playback) return
+    if (e.type === 'pointerdown' && stage.contains(e.target)) {
+      // A tap on Pause must reach its click handler exactly once. Elsewhere
+      // release autoplay before the first touchmove can compete with seek().
+      if (tryOn || !phone.matches || e.pointerType !== 'touch' || e.target.closest('.play, .replay')) return
+    }
     if (
       e.type !== 'keydown' ||
       ['ArrowDown', 'ArrowUp', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)
@@ -190,7 +234,10 @@ function direct(stage, journey, tryOn, setPlaying, startWorn, restoreNagash, pre
     dispose() {
       cancelStep()
       cancelAnimationFrame(load)
-      trigger?.kill()
+      if (!tryOn) {
+        phone.removeEventListener('change', bindScroll)
+        unbindScroll()
+      }
       playback?.kill()
       destroy?.()
       events.forEach((name) => removeEventListener(name, interrupt))
@@ -205,7 +252,7 @@ export function Campaign({ tryOn = false, lookKey }) {
   const [playing, play] = useState(false)
   const initial = looks.find((option) => option.key === lookKey)
   const [prepared, prepare] = useState(tryOn ? 2 : 0)
-  const [mobile] = useState(() => matchMedia('(max-width: 740px)').matches)
+  const [mobile] = useState(() => matchMedia(phoneQuery).matches)
   const warmStory = useCallback(() => prepare((level) => Math.max(level, 1)), [])
   const [look, choose] = useState(initial ?? looks[0])
   useLayoutEffect(() => {

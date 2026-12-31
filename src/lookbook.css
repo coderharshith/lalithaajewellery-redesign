@@ -362,6 +362,73 @@
     bottom: 8.5%;
   }
 }
+/* On phones the browser toolbar can cross both the compact and tall
+   breakpoints mid-swipe. Frame the controls relative to the sticky stage. */
+@container phone-hero (max-aspect-ratio: 11/10) {
+  .portrait-camera {
+    width: min(182vw, 91cqh);
+    transform: translate3d(0, calc(var(--near) * 15cqh), 0) scale(calc(1 + var(--near) * 0.42));
+  }
+  .campaign .end-copy {
+    bottom: 9.1%;
+  }
+  @media (pointer: coarse) {
+    .campaign .end-copy {
+      bottom: 7%;
+    }
+  }
+  .campaign .end-copy .prelude {
+    display: none;
+  }
+  .campaign .end-copy h2 {
+    font-size: min(9.4vw, 5.4cqh);
+    margin-bottom: 2cqh;
+  }
+  .look-tray {
+    margin-top: 3cqh;
+    width: min(81vw, 43cqh);
+    gap: min(4vw, 2.2cqh);
+  }
+  .look-tray button {
+    gap: 1cqh;
+    font-size: clamp(10px, 1.3cqh, 14px);
+  }
+  .piece-list {
+    margin-top: 1.7cqh;
+    font-size: 12px;
+  }
+}
+@container phone-hero (max-aspect-ratio: 11/10) and (max-height: 740px) {
+  .portrait-camera {
+    width: min(175vw, 89cqh);
+  }
+  .campaign .end-copy {
+    bottom: 8.5%;
+  }
+  .campaign .end-copy h2 {
+    margin-bottom: 1.4cqh;
+  }
+  .look-tray {
+    margin-top: 2.3cqh;
+    width: min(80vw, 40cqh);
+  }
+  .piece-list {
+    margin-top: 0.5cqh;
+    font-size: 11px;
+  }
+}
+@container phone-hero (max-aspect-ratio: 1/2) and (min-height: 740px) {
+  .portrait-camera {
+    width: 181vw;
+  }
+  .campaign .end-copy {
+    bottom: 8.5%;
+  }
+  .campaign .end-copy .prelude {
+    display: flex;
+    margin-bottom: 1.7cqh;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .clasp-beam {
     display: none;

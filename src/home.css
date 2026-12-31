@@ -665,16 +665,47 @@
   }
 }
 @media (max-width: 740px) {
+  /* Use the same stable unit for the sticky scene and its scroll distance.
+     Browser controls can move without resizing the canvas under a finger. */
+  .journey:not(.preview-on) {
+    height: calc(395 * var(--phone-vh, 1svh));
+    overflow-anchor: none;
+  }
+  .journey:not(.preview-on) .campaign {
+    height: calc(100 * var(--phone-vh, 1svh));
+    overflow: clip;
+    touch-action: pan-y pinch-zoom;
+    transform: translateZ(0);
+  }
+  .campaign {
+    container: phone-hero / size;
+  }
+  .journey:not(.preview-on) .intro-copy {
+    will-change: transform, opacity;
+  }
+  .journey:not(.preview-on) .intro-copy :is(h1, .prelude, .hero-link) {
+    animation-name: phone-fade;
+  }
+  @keyframes phone-fade {
+    from {
+      opacity: 0.15;
+    }
+  }
   .selection > .wide {
     padding-top: 94px;
   }
 }
-@media (max-width: 740px) and (max-height: 720px) and (orientation: portrait) {
+@container phone-hero (orientation: portrait) {
+  .film-copy h1 {
+    font-size: clamp(45px, min(14vw, 7.75cqh), 84px);
+  }
+}
+@container phone-hero (max-height: 720px) and (orientation: portrait) {
   .film-copy {
     bottom: 11.6%;
   }
   .film-copy :is(h1, h2) {
-    font-size: 6.8svh;
+    font-size: 6.8cqh;
     margin-bottom: 16px;
   }
   .film-copy .prelude {

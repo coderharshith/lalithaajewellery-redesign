@@ -29,6 +29,9 @@ test('homepage warms the last shot, defers other looks and keeps AR opt-in', asy
   await page.getByRole('button', { name: 'Try on the Polki set' }).click()
   await expect(page.locator('.end-copy h2')).toContainText('Polki')
   await position(page, 0.45)
+  // An open lid also occurs at the end of the lift. Wait for the actual
+  // return to the case before scrolling forward again.
+  await expect(page.locator('.clasp')).toHaveCSS('opacity', '0')
   await expect(page.locator('.scene3d')).toHaveAttribute('data-lid', '100')
   await position(page, 1)
   await expect(page.locator('.end-copy h2')).toContainText('Nagash')
